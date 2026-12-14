@@ -1,6 +1,6 @@
 # 慢游中国
 
-暖白与深蓝的旅行地图，和妈妈一起慢慢看中国。
+旅行地图，和妈妈一起慢慢看中国。
 
 网站：https://yuan2quan.github.io/slow-travel-china/
 
