@@ -1,0 +1,28 @@
+import React,{useState} from 'react';import{Modal}from'./Panels';import{normalizePrefs,experiences,localDays}from'./preferences';
+export default function Preferences({prefs,onSave,onClose}){const[p,setP]=useState(()=>normalizePrefs(prefs));const put=(k,v)=>setP(s=>({...s,[k]:v}));const multi=(k,v)=>put(k,p[k].includes(v)?p[k].filter(x=>x!==v):[...p[k],v]);
+ const priority=(key,label)=><select className="priority" aria-label={`${label}要求程度`} value={p.priorities[key]||'prefer'} onChange={e=>put('priorities',{...p.priorities,[key]:e.target.value})}><option value="prefer">优先考虑</option><option value="must">必须满足</option></select>;
+ const field=(label,key,children)=><section className="pref-field"><div className="pref-label"><strong>{label}</strong>{priority(key,label)}</div>{children}</section>;
+ const select=(key,label,options)=><select aria-label={label} value={p[key]} onChange={e=>put(key,typeof defaultsNumbers[key]==='number'?Number(e.target.value):e.target.value)}>{options.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select>;
+ return <Modal title="我们的旅行偏好" onClose={onClose}><p>这次怎么出发，平时喜欢什么，都按你们的节奏来。</p><form onSubmit={e=>{e.preventDefault();onSave({...p,climb:p.climbLevel!=='flat'});onClose()}}><h3 className="pref-section">01 / 这次怎么出发</h3><label className="field">出发城市<input value={p.origin} placeholder="例如：合肥" maxLength="30" onChange={e=>put('origin',e.target.value)}/></label>
+ {field('出游时间','date',<div className="pref-row">{select('dateMode','时间填写方式',[['month','按月份'],['date','具体日期']])}{p.dateMode==='month'?select('month','出发月份',[['','月份待定'],...Array.from({length:12},(_,i)=>[String(i+1),`${i+1}月`])]):<input aria-label="出发日期" type="date" value={p.startDate} onChange={e=>put('startDate',e.target.value)}/>}</div>)}
+ {field('旅行天数','days',<><label className="field">本次共几天<input type="number" min="1" max="60" required value={p.tripDays} onChange={e=>put('tripDays',Number(e.target.value))}/></label><label className="check"><input type="checkbox" checked={p.includeTravel} onChange={e=>put('includeTravel',e.target.checked)}/>包含出发地往返交通</label>{p.includeTravel&&<label className="field">预留交通日<input type="number" min="0" max={Math.max(0,p.tripDays-1)} required value={p.travelDays} onChange={e=>put('travelDays',Number(e.target.value))}/></label>}<p className="fine">可用当地游览日：{localDays(p)}天。交通日由你预留，非车次自动计算。</p></>)}
+ {field('双人预算','budget',<><label className="field">预算金额（人民币）<input type="number" required min="0" max="1000000" value={p.budget} onChange={e=>put('budget',Number(e.target.value))}/></label><div className="pref-row">{select('budgetScope','预算包含范围',[['local','仅当地消费'],['total','含往返交通']])}{select('budgetFlex','预算浮动',[['strict','不额外上浮'],['flex','可上浮15%']])}</div>{p.budgetScope==='total'&&<label className="field">预留两人往返交通费<input type="number" min="0" max={p.budget} required value={p.transportBudget} onChange={e=>put('transportBudget',Number(e.target.value))}/><span className="fine">从总预算中扣除后筛选当地消费；请自行填写估算。</span></label>}</>)}
+ {field('交通方式','transport',select('transport','交通偏好',[['any','不限'],['rail','高铁优先'],['flight','飞机也可以'],['car','自驾']]))}
+ {field('换乘','direct',<label className="check"><input type="checkbox" checked={p.direct} onChange={e=>put('direct',e.target.checked)}/>尽量直达</label>)}
+ {field('单程交通上限','maxHours',select('maxHours','单程交通上限',[[0,'不限'],[2,'2小时'],[4,'4小时'],[6,'6小时']]))}
+ <h3 className="pref-section">02 / 我们平时喜欢什么</h3>
+ <section className="pref-field"><div className="pref-label"><strong>步行舒适值与上限</strong><span className="small">上限始终生效</span></div><label className="field">每天走多少比较舒服：{p.comfortableWalk}公里<input aria-label="舒适步行量" type="range" min="1" max={p.walk} value={p.comfortableWalk} onChange={e=>put('comfortableWalk',Number(e.target.value))}/></label><label className="field">每天最多接受：{p.walk}公里<input aria-label="步行上限" type="range" min="1" max="20" value={p.walk} onChange={e=>setP(s=>({...s,walk:Number(e.target.value),comfortableWalk:Math.min(s.comfortableWalk,Number(e.target.value))}))}/></label></section>
+ {field('爬坡与登山','climb',select('climbLevel','爬坡接受程度',[['flat','尽量平路，少台阶'],['short','接受短坡和少量台阶'],['cable','可乘缆车上山，再走短线'],['hike','可以安排登山路线']]))}
+ {field('每天的节奏','pace',select('pace','每天景点数量',[[1,'悠闲 · 1个主要景点'],[2,'适中 · 2个主要景点'],[3,'充实 · 最多3个主要景点']]))}
+ {field('午休习惯','lunch',select('lunch','午休时长',[[0,'不用固定午休'],[1,'午餐与午休1小时'],[2,'午餐与午休2小时']]))}
+ {field('连续步行后的休息','continuousWalk',select('continuousWalk','连续步行休息间隔',[[30,'每走30分钟休息'],[60,'每走60分钟休息'],[90,'每走90分钟休息']]))}
+ {field('喜欢的旅行体验','themes',<div className="theme-options">{experiences.map(t=><label key={t} className={p.themes.includes(t)?'selected-button':''}><input type="checkbox" checked={p.themes.includes(t)} onChange={()=>multi('themes',t)}/>{t}</label>)}</div>)}
+ <details className="more-prefs"><summary>更多偏好 · 住宿、换酒店与人流</summary>
+ {field('房型','room',select('room','房型偏好',[['any','不限'],['twin','双床房'],['double','大床房']]))}
+ {field('住宿环境与位置','hotelFeatures',<div className="theme-options">{['安静','有电梯','靠近地铁','靠近景点'].map(t=><label key={t}><input type="checkbox" checked={p.hotelFeatures.includes(t)} onChange={()=>multi('hotelFeatures',t)}/>{t}</label>)}</div>)}
+ {field('换酒店的接受度','hotelChanges',select('hotelChanges','换酒店次数',[['any','可以频繁换酒店'],['none','全程住一家'],['once','最多换一次']]))}
+ {field('人流接受度','crowd',select('crowd','人流偏好',[['any','不介意'],['avoid','尽量避开拥挤']]))}
+ {field('排队接受度','queue',select('queue','最长排队时间',[[0,'不介意'],[15,'最多15分钟'],[30,'最多30分钟'],[60,'最多60分钟']]))}
+ </details><p className="notice">“必须满足”用于已有数据的筛选与限制；“优先考虑”用于排序与安排。交通时长、直达、房源、人流、排队及台阶细节仍需核实，即使设为必须也不会显示为已满足。</p><div className="pref-save"><button className="primary full" type="submit">保存偏好</button></div></form></Modal>
+}
+const defaultsNumbers={maxHours:0,pace:0,lunch:0,continuousWalk:0,queue:0};
