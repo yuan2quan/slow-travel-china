@@ -24,3 +24,15 @@ input{accent-color:#36563f}.map-top,.legend{font-size:14px}
 @media(max-width:640px){.map-bottom{flex-wrap:wrap;gap:12px}.legend{flex-wrap:wrap;gap:12px}.map-top{font-size:13px}.zoom button,.region-list button{min-height:42px}.intro p{font-size:15px;max-width:22em}.filter-check{font-size:14px}.china-map{touch-action:pan-y}}
 
 .china-map .province{outline:none;-webkit-tap-highlight-color:transparent}.china-map .province:focus-visible{stroke:#36563f;stroke-width:3}
+.seasonal{margin-bottom:24px;padding:18px;border:1px solid var(--line);border-radius:12px;background:#fffdf6}
+.seasonal select{font:inherit;padding:8px;color:inherit;background:#fffaf2;border:1px solid var(--line);border-radius:7px}
+.seasonal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.seasonal-card{min-width:0;padding:10px;border:1px solid var(--line);border-radius:9px;background:white}
+.photo-destination{display:block;text-align:left;padding:0;width:100%;overflow:hidden}
+.photo-destination img{display:block;width:100%;height:clamp(120px,18vw,225px);object-fit:cover;background:var(--soft)}
+.photo-destination strong{display:block;padding:10px}
+.comfort{margin:12px 0;padding:12px;background:var(--soft);border-radius:8px}
+.comfort h4,.comfort dl,.comfort dd{margin:0}.comfort h4 small{font-weight:400}
+.comfort dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.comfort dt{font-weight:600}.comfort dd{margin-top:4px}
+@media(max-width:540px){.seasonal-grid{grid-template-columns:1fr}}
