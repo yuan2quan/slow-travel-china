@@ -22,3 +22,5 @@
 .destinations{scroll-margin-top:18px}.destination:hover{border-color:#869979}
 input{accent-color:#36563f}.map-top,.legend{font-size:14px}
 @media(max-width:640px){.map-bottom{flex-wrap:wrap;gap:12px}.legend{flex-wrap:wrap;gap:12px}.map-top{font-size:13px}.zoom button,.region-list button{min-height:42px}.intro p{font-size:15px;max-width:22em}.filter-check{font-size:14px}.china-map{touch-action:pan-y}}
+
+.china-map .province{outline:none;-webkit-tap-highlight-color:transparent}.china-map .province:focus-visible{stroke:#36563f;stroke-width:3}
